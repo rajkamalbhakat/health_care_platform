@@ -40,6 +40,7 @@ for s in symptoms:
     if s in danger_signs:
         patient["emergency"] = True
 
+
 # 6. Print the patient card
 print("\n--- PATIENT CARD ---")
 for key, value in patient.items():
