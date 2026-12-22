@@ -34,7 +34,7 @@ def run(code, **settings):
 
 
 def test_without_settings_only_the_home_page_is_open():
-    assert json.loads(run(SHOW).stdout) == [False, False, False]
+    assert json.loads(run(SHOW).stdout.splitlines()[-1]) == [False, False, False]
     result = run(HOME_ONLY)
     health, login, docs = json.loads(result.stdout.splitlines()[-1])
     assert (health, login) == (200, 503)
@@ -45,8 +45,24 @@ def test_with_all_settings_sign_in_is_ready_but_sign_up_is_closed():
     assert json.loads(run(SHOW, **FULL).stdout) == [True, False, False]
 
 
+def test_half_filled_settings_keep_accounts_closed():
+    result = run(SHOW, DATABASE_URL=FULL["DATABASE_URL"], SIGNUP_OPEN="1")
+    assert "ADMIN_PASSWORD" in result.stdout.splitlines()[0]  # says what is missing
+    assert json.loads(result.stdout.splitlines()[-1])[0] is False
+
+
+def test_the_site_is_in_test_mode_until_you_turn_it_off():
+    code = "from gramcare import config; print(config.TEST_MODE)"
+    assert run(code, SIGNUP_OPEN="1", **FULL).stdout.strip() == "True"
+    assert run(code, SIGNUP_OPEN="1", TEST_MODE="0", **FULL).stdout.strip() == "False"
+
+
+def test_data_key_can_be_made_by_renders_generate_button():
+    code = "from gramcare.security import _load_key; print(len(_load_key()))"
+    assert run(code, **{**FULL, "DATA_KEY": "q" * 43 + "="}).stdout.strip() == "32"
+
+
 def test_unsafe_settings_stop_the_server():
-    assert "ADMIN_PASSWORD" in run(SHOW, DATABASE_URL=FULL["DATABASE_URL"]).stderr
     assert "PostgreSQL" in run(SHOW, **{**FULL, "DATABASE_URL": "sqlite:///x.db"}).stderr
     assert "12 characters" in run(SHOW, **{**FULL, "ADMIN_PASSWORD": "short"}).stderr
     assert "not both" in run(SHOW, PUBLIC_DEMO="1", DEMO_PASSWORD="long-enough-password").stderr

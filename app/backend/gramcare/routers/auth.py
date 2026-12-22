@@ -31,8 +31,20 @@ INDIAN_MOBILE = re.compile(r"^[6-9]\d{9}$")
 _attempts: dict[str, list[float]] = defaultdict(list)
 
 
+def visitor_address(request: Request) -> str:
+    """Behind Vercel and Render, the first address in this header is the visitor's."""
+    forwarded = request.headers.get("x-forwarded-for")
+    if config.BEHIND_PROXY and forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "?"
+
+
 def rate_limit(request: Request):
-    key = f"{request.url.path}:{request.client.host if request.client else '?'}"
+    count_attempt(f"{request.url.path}:{visitor_address(request)}")
+
+
+def count_attempt(key: str):
+    """At most 10 attempts a minute for each key."""
     recent = [t for t in _attempts[key] if time.time() - t < 60]
     if len(recent) >= 10:
         raise HTTPException(429, "Too many attempts. Please wait a minute and try again.")
@@ -176,6 +188,8 @@ def register(body: RegisterBody, db: Session = Depends(get_db)):
 
 @router.post("/api/auth/login", dependencies=[Depends(rate_limit)])
 def login(body: LoginBody, db: Session = Depends(get_db)):
+    # Also count per phone number: a visitor can fake the address header above.
+    count_attempt(f"login:{clean_phone(body.phone)}")
     user = db.scalars(select(User).where(User.phone == clean_phone(body.phone))).first()
     if user is None or not check_password(body.password, user.password_hash):
         # Same message either way, so nobody can find out which numbers are registered.

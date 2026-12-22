@@ -88,18 +88,17 @@ Open `backend/gramcare/ai.py` and read these functions in order:
 
 ## How the official website works
 
-| File | What it does |
-|------|--------------|
-| `config.py` (`OFFICIAL_SITE`) | Checks the settings and stops the server if they are unsafe |
-| `main.py` (`home_page_only`) | Closes everything except the home page until the database is ready |
-| `seed.py` (`create_first_admin`) | Makes the first admin from secret settings, not from code |
-| `db.py` (`make_engine`) | The same code works with SQLite (laptop) and PostgreSQL (online) |
-| `web/src/pages/Home.jsx` | The home page |
-| `web/src/homeText.js` | Its words in 5 languages |
-| `web/src/home.css` | How it looks |
-| `vercel.json` (main folder) | Builds only the home page for Vercel, without the Python server |
+```
+your phone  ->  Vercel (pages)  ->  /api/...  ->  Render (Python)  ->  PostgreSQL
+```
 
-**Try it:** change a sentence in `homeText.js`, run `npm run build` in `app/web`, and open http://localhost:8000/#/home.
+1. `vercel.json` builds the React website, and its `rewrites` rule passes every `/api/...` request to Render.
+2. The Python server may be asleep. So `App.jsx` shows the home page at once and asks `/api/health` every 5 seconds until the server answers.
+3. `/api/health` (in `main.py`) says which kind of site this is: are accounts ready, is sign-up open, is it test mode.
+4. `config.py` opens accounts only when all four private settings are filled in. `seed.py` then creates the first admin.
+5. The words are in `homeText.js`: `HOME_TEXT` is the normal text and `TEST_TEXT` replaces a few lines in test mode.
+6. `Cache-Control: no-store` in `main.py` tells Vercel never to keep a copy of anyone's health data.
+7. `routers/auth.py` allows 10 sign-in tries a minute, counted per visitor and per phone number.
 
 ## Exercises to learn from the real code
 

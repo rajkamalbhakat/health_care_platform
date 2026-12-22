@@ -142,6 +142,6 @@ def detect_red_flags(text: str = "", checkboxes: list[str] | None = None) -> lis
     for box in checkboxes or []:
         if box in EMERGENCY_CHECKBOXES and box not in found:
             label = next((f["label"] for f in RED_FLAGS if f["id"] == box), box)
-            found[box] = {"id": box, "label": label, "matched": "(ticked in the form)"}
+            found[box] = {"id": box, "label": label, "matched": "ticked in the form"}
 
     return list(found.values())

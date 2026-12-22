@@ -64,6 +64,9 @@ async def security_headers(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Frame-Options"] = "DENY"
+    if request.url.path.startswith("/api/"):
+        # Nobody between us and the patient (such as Vercel) may keep a copy.
+        response.headers["Cache-Control"] = "no-store"
     if config.PUBLIC_DEMO:
         response.headers["X-Robots-Tag"] = "noindex"  # keep the demo out of Google
     return response
@@ -78,6 +81,7 @@ def health():
         "official_site": config.OFFICIAL_SITE,
         "accounts_ready": config.ACCOUNTS_READY,
         "signup_open": config.SIGNUP_OPEN,
+        "test_mode": config.TEST_MODE,
         "contact_email": config.CONTACT_EMAIL,
         "demo_url": config.DEMO_URL,
     }

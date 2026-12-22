@@ -36,6 +36,8 @@ export async function api(path, { method = "GET", body, form } = {}) {
     if (Array.isArray(detail)) throw new ApiError(detail.map((d) => `${d.loc?.at(-1)}: ${d.msg}`).join(", "), res.status);
     throw new ApiError("Something went wrong. Please try again.", res.status);
   }
+  // The free server sleeps when nobody uses it, and answers with a web page while it wakes up.
+  if (data === null) throw new ApiError("The server is starting. Please try again in a minute.", 503);
   return data;
 }
 
