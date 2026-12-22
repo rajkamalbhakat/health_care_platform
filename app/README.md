@@ -125,18 +125,20 @@ The official site has three parts:
 |---|---|---|
 | Website | [Vercel](https://vercel.com) (`vercel.json`) | Shows the pages. Opens fast and never sleeps |
 | Python app | [Render](https://render.com) (`gramcare` in `render.yaml`) | Sign-in, cases, doctors, prescriptions. Vercel passes every `/api/...` request to it |
-| Database | PostgreSQL, for example [Neon](https://neon.com) | Keeps the data when Render restarts |
+| Database | PostgreSQL on Render (`gramcare-db` in `render.yaml`) | Keeps the data when Render restarts |
 
-**To open it:** on Render, open `gramcare`, then **Environment**, and fill in all four settings. Until then only the home page is open.
+`render.yaml` sets up the database and the private settings for you. To see them on Render, open `gramcare`, then **Environment**:
 
-| Setting | What to put there |
+| Setting | What it is |
 |---|---|
-| `DATABASE_URL` | The connection string from Neon (starts with `postgresql://`) |
-| `DATA_KEY` | Press **Generate**. Keep a copy somewhere safe: **if you lose it, nobody can read the health data again** |
-| `ADMIN_PHONE` | Your 10-digit number. You sign in with it as admin |
-| `ADMIN_PASSWORD` | 12 characters or more. It is used only the first time, to create your account |
+| `DATABASE_URL` | The address of the database |
+| `DATA_KEY` | The key that locks the health data. Keep a private copy and never change it: **without it, nobody can read the health data again** |
+| `ADMIN_PHONE` | `9000000001`, a made-up number you use to sign in as admin |
+| `ADMIN_PASSWORD` | Your admin password. It is used only the first time, to create the admin account |
 
-Never put these values in a file on GitHub.
+Never put the secret values in a file on GitHub.
+
+**The free database is only for testing.** It stops working 30 days after it was made, and Render deletes it 14 days later unless you upgrade it. Before then, upgrade it on Render, or make a database that does not expire (for example on [Neon](https://neon.com)) and put its address in `DATABASE_URL`.
 
 **Two switches**
 
