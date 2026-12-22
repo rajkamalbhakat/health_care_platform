@@ -89,3 +89,24 @@ def test_patient_does_not_see_local_conditions_but_doctor_does(client, patient, 
     assert case["assessment"]["possible_conditions"] == []
     seen_by_doctor = client.get(f"/api/doctor/cases/{case['id']}", headers=doctor).json()
     assert seen_by_doctor["ai"]["possible_conditions"][0]["name"] == "Tinea"
+
+    # The suggested test is hidden from the patient until the doctor approves it.
+    assert case["tests"] == []
+    test = seen_by_doctor["tests"][0]
+    assert test["reason"] == "Confirms fungus."
+    client.post(f"/api/doctor/tests/{test['id']}", json={"action": "approve", "note": "Please do this test."}, headers=doctor)
+    shown = client.get(f"/api/cases/{case['id']}", headers=patient).json()["tests"][0]
+    assert shown["name"] == "KOH mount"
+    assert shown["doctor_note"] == "Please do this test."
+    assert shown["reason"] == ""  # the model's own words never reach the patient
+
+
+def test_steps_that_name_medicines_are_removed(fake_ollama):
+    steps = ["Examine the patch.", "Give Ibuprofen 400 mg.", "Consider topical steroids.", "Start ORS.", "Ask about doctors seen before."]
+    fake_ollama["content"] = json.dumps({**GOOD_ANSWER, "next_steps": steps})
+    assert assess()["next_steps"] == ["Examine the patch.", "Ask about doctors seen before."]
+
+
+def test_local_model_gets_at_most_two_tests(fake_ollama):
+    fake_ollama["content"] = json.dumps({**GOOD_ANSWER, "suggested_tests": GOOD_ANSWER["suggested_tests"] * 5})
+    assert len(assess()["suggested_tests"]) == 2

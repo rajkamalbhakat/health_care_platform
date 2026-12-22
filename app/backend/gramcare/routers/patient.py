@@ -159,10 +159,7 @@ def patient_case_view(case: Case) -> dict:
         "triage_level": case.triage_level,
         "category": case.category,
         "assessment": assessment,
-        "tests": [
-            {"id": t.id, "name": t.name, "type": t.type, "reason": t.reason, "status": t.status, "doctor_note": t.doctor_note}
-            for t in case.tests if t.status != "rejected"
-        ],
+        "tests": patient_test_list(case),
         "files": [{"id": f.id, "kind": f.kind, "mime": f.mime, "test_id": f.test_id} for f in case.files],
         "consultations": [
             {"id": k.id, "mode": k.mode, "scheduled_at": iso(k.scheduled_at), "status": k.status,
@@ -170,6 +167,22 @@ def patient_case_view(case: Case) -> dict:
             for k in case.consultations
         ],
     }
+
+
+def patient_test_list(case: Case) -> list[dict]:
+    """
+    The tests a patient may see. The small local AI model is often wrong, so
+    its tests stay hidden until a doctor approves them. Its reasons stay hidden
+    even then: the doctor explains the test instead.
+    """
+    tests = []
+    for t in case.tests:
+        from_local_ai = t.source == "ai" and case.ai_source == "local"
+        if t.status == "rejected" or (from_local_ai and t.status == "pending_review"):
+            continue
+        reason = "" if from_local_ai else t.reason
+        tests.append({"id": t.id, "name": t.name, "type": t.type, "reason": reason, "status": t.status, "doctor_note": t.doctor_note})
+    return tests
 
 
 def get_own_case(db: Session, case_id: int, user: User) -> Case:

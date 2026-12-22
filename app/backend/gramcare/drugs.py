@@ -13,6 +13,8 @@ TPG puts medicines into lists:
 DEMO LIST: a pharmacologist must check every entry before real use.
 """
 
+import re
+
 DRUGS = [
     {"id": "paracetamol", "name": "Paracetamol 500 mg tablet", "list": "O"},
     {"id": "ors", "name": "Oral Rehydration Salts (ORS) sachet", "list": "O"},
@@ -41,6 +43,20 @@ DRUGS = [
 
 # Same data, but looked up by id: DRUG_BY_ID["ors"] -> {...}
 DRUG_BY_ID = {d["id"]: d for d in DRUGS}
+
+# Words that mean a sentence is about medicine: the first word of every medicine
+# above ("ibuprofen"), plus other common names. Not a complete list!
+MEDICINE_WORDS = {d["name"].split()[0].lower() for d in DRUGS} - {"oral", "iron"}
+MEDICINE_WORDS |= {
+    "ors", "oral rehydration", "acetaminophen", "aspirin", "diclofenac", "nsaid", "steroid", "corticosteroid",
+    "hydrocortisone", "prednisolone", "antibiotic", "antifungal", "antihistamine", "antipyretic", "antimalarial",
+    "artemisinin", "chloroquine", "doxycycline", "ciprofloxacin", "fluconazole", "terbinafine", "ketoconazole", "insulin",
+}
+
+
+def mentions_medicine(text: str) -> bool:
+    """True if the text names a medicine. "s?" also catches plurals like "steroids"."""
+    return any(re.search(rf"\b{re.escape(word)}s?\b", text.lower()) for word in MEDICINE_WORDS)
 
 
 def check_prescription_rules(items: list[dict], mode: str, is_followup: bool) -> list[str]:
