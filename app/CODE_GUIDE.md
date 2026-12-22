@@ -67,7 +67,10 @@ Open `backend/gramcare/ai.py` and read these functions in order:
 2. `describe_case()` turns the patient's answers into plain text.
 3. `assess_with_local()` sends that text to **Ollama**, a program on your laptop that runs the model. It is a normal HTTP request, like the ones your website sends to FastAPI.
 4. `DoctorAssessment` is the shape the answer must have. Pydantic checks it, so a broken answer never reaches the doctor.
-5. `apply_guardrails()` adds our own safety rules. A small model is often wrong, so its ideas go to the doctor and not to the patient.
+5. `apply_guardrails()` adds our own safety rules. A small model is often wrong, so its ideas go to the doctor and not to the patient. Any step that names a medicine is removed.
+6. `patient_test_list()` in `routers/patient.py` hides the model's tests from the patient until a doctor approves them.
+
+**A real bug we found:** the first version hid the model's *conditions* from the patient but forgot its *tests*. Trying it with made-up patients showed the mistake, and now a test checks for it.
 
 `tests/test_local_ai.py` shows each rule working with a fake model.
 
