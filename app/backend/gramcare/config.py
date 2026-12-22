@@ -7,6 +7,7 @@ never inside the code, so they never end up on GitHub.
 """
 
 import os
+import re
 from pathlib import Path
 
 # Folder that holds the database file and the development encryption key.
@@ -53,7 +54,7 @@ if PUBLIC_DEMO and len(DEMO_PASSWORD or "") < 12:
 # and never creates demo accounts. Sign-in works only after ALL the settings in
 # `official_settings` are filled in; until then only the home page is online.
 OFFICIAL_SITE = os.getenv("OFFICIAL_SITE", "0") == "1"
-ADMIN_PHONE = os.getenv("ADMIN_PHONE", "")
+ADMIN_PHONE = re.sub(r"\D", "", os.getenv("ADMIN_PHONE", ""))[-10:]  # "+91 98..." becomes 10 digits
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")  # shown on the home page
 DEMO_URL = os.getenv("DEMO_URL", "")  # the "Try the demo" button
@@ -66,16 +67,24 @@ if OFFICIAL_SITE:
     official_settings = ["DATABASE_URL", "DATA_KEY", "ADMIN_PHONE", "ADMIN_PASSWORD"]
     missing = [name for name in official_settings if not os.getenv(name)]
     ACCOUNTS_READY = not missing
-    if missing and len(missing) < len(official_settings):
-        raise RuntimeError(f"The official site also needs: {', '.join(missing)}")
+    if missing:
+        print(f"Only the home page is open. Settings still missing: {', '.join(missing)}")
     if ACCOUNTS_READY and not DATABASE_URL.startswith("postgres"):
         raise RuntimeError("The official site needs a PostgreSQL DATABASE_URL.")
     if ACCOUNTS_READY and len(ADMIN_PASSWORD) < 12:
         raise RuntimeError("ADMIN_PASSWORD needs at least 12 characters.")
 
+# The official site starts in test mode: every page warns people not to enter
+# real health information. Set TEST_MODE=0 only after finishing "Before real
+# patients" in the README!
+TEST_MODE = OFFICIAL_SITE and os.getenv("TEST_MODE", "1") != "0"
+
+# Online, visitors reach us through Vercel and Render, which pass on the
+# visitor's own address in a header (see `visitor_address` in routers/auth.py).
+BEHIND_PROXY = OFFICIAL_SITE or PUBLIC_DEMO
+
 # Can new people create accounts? Always closed on the online demo. Closed on the
-# official site unless you set SIGNUP_OPEN=1. Finish "Before real patients" in
-# the README first!
+# official site unless you set SIGNUP_OPEN=1.
 SIGNUP_OPEN = not PUBLIC_DEMO and os.getenv("SIGNUP_OPEN", "0" if OFFICIAL_SITE else "1") == "1"
 
 # How long a login lasts.

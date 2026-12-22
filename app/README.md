@@ -119,19 +119,33 @@ What to expect on the free plan: the app sleeps after 15 minutes without visitor
 
 ## 7. The official website
 
-`render.yaml` also sets up a second site, `gramcare`, with `OFFICIAL_SITE=1`. It has no demo accounts, and sign-up is closed. At first it shows only the home page. See it on your laptop at **http://localhost:8000/#/home**.
+The official site has three parts:
 
-**The same home page on Vercel:** `vercel.json` puts only the home page on [Vercel](https://vercel.com), where it opens fast and does not sleep. In Vercel, import this repository and press **Deploy** without changing any settings. The Python server and the database are not on Vercel. To show a contact email there, add `VITE_CONTACT_EMAIL` in the Vercel project settings and deploy again.
+| Part | Where | What it does |
+|---|---|---|
+| Website | [Vercel](https://vercel.com) (`vercel.json`) | Shows the pages. Opens fast and never sleeps |
+| Python app | [Render](https://render.com) (`gramcare` in `render.yaml`) | Sign-in, cases, doctors, prescriptions. Vercel passes every `/api/...` request to it |
+| Database | PostgreSQL, for example [Neon](https://neon.com) | Keeps the data when Render restarts |
 
-**To turn on staff sign-in (on Render):**
+**To open it:** on Render, open `gramcare`, then **Environment**, and fill in all four settings. Until then only the home page is open.
 
-1. Create a PostgreSQL database that keeps its data (for example at https://neon.com) and copy its connection address.
-2. Make an encryption key: `python -c "import secrets; print(secrets.token_hex(32))"`. Keep a copy somewhere safe. **If you lose it, nobody can read the health data again.**
-3. In Render, open `gramcare`, then **Environment**, and add all four: `DATABASE_URL`, `DATA_KEY`, `ADMIN_PHONE` (10 digits) and `ADMIN_PASSWORD` (12 characters or more).
+| Setting | What to put there |
+|---|---|
+| `DATABASE_URL` | The connection string from Neon (starts with `postgresql://`) |
+| `DATA_KEY` | Press **Generate**. Keep a copy somewhere safe: **if you lose it, nobody can read the health data again** |
+| `ADMIN_PHONE` | Your 10-digit number. You sign in with it as admin |
+| `ADMIN_PASSWORD` | 12 characters or more. It is used only the first time, to create your account |
 
-You can also add `CONTACT_EMAIL`, which is shown to everyone on the home page. Never put these values in a file on GitHub.
+Never put these values in a file on GitHub.
 
-`SIGNUP_OPEN=1` lets patients create accounts. Do not set it until everything below is done.
+**Two switches**
+
+- `SIGNUP_OPEN=1` lets people create patient and doctor accounts. You approve each doctor on the admin page.
+- `TEST_MODE=1` (the normal value) shows a warning on every page: made-up details only. Set it to `0` only when everything in the list below is done.
+
+You can also add `CONTACT_EMAIL`, which everyone can see on the home page.
+
+Render's free server sleeps after 15 quiet minutes. The home page still opens at once, and the sign-in buttons appear when the server is awake, after about a minute.
 
 ---
 

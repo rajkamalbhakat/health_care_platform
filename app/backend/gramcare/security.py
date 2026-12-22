@@ -16,6 +16,8 @@ Security helpers: encryption, password hashing and login tokens.
    cannot be used to log in.
 """
 
+import base64
+import re
 import hashlib
 import os
 import secrets
@@ -32,7 +34,9 @@ from . import config
 def _load_key() -> bytes:
     """Return the 32-byte encryption key (from DATA_KEY, or a dev key file)."""
     if config.DATA_KEY:
-        key = bytes.fromhex(config.DATA_KEY)
+        # 64 hex characters, or the base64 text that Render's "Generate" button makes.
+        is_hex = re.fullmatch(r"[0-9a-fA-F]{64}", config.DATA_KEY)
+        key = bytes.fromhex(config.DATA_KEY) if is_hex else base64.b64decode(config.DATA_KEY)
     else:
         config.DATA_DIR.mkdir(parents=True, exist_ok=True)
         key_file = config.DATA_DIR / ".dev-data-key"
@@ -41,7 +45,7 @@ def _load_key() -> bytes:
             print(f"[security] DATA_KEY not set - created a development key at {key_file}")
         key = bytes.fromhex(key_file.read_text().strip())
     if len(key) != 32:
-        raise ValueError("DATA_KEY must be 64 hex characters (32 bytes)")
+        raise ValueError("DATA_KEY must be 32 bytes, written as 64 hex characters or as base64")
     return key
 
 

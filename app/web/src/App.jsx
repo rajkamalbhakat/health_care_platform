@@ -21,13 +21,15 @@ import Schedule from "./pages/doctor/Schedule.jsx";
 import DoctorConsults from "./pages/doctor/Consults.jsx";
 import Admin from "./pages/Admin.jsx";
 
-// On Vercel there is only the website and no Python server to ask, so the
-// settings are fixed when the site is built (see vercel.json).
-const HOME_PAGE_ONLY = import.meta.env.VITE_HOME_PAGE_ONLY === "1" && {
+// Vercel shows the website, and passes every /api/ request to the Python server
+// on Render (see vercel.json). That server may be asleep, so the home page
+// opens at once with these settings, and the real ones follow when it wakes up.
+const ON_VERCEL = import.meta.env.VITE_ON_VERCEL === "1";
+const WHILE_STARTING = {
   official_site: true,
   accounts_ready: false,
   signup_open: false,
-  contact_email: import.meta.env.VITE_CONTACT_EMAIL || "",
+  contact_email: "",
   demo_url: "https://gramcare-demo.onrender.com",
 };
 
@@ -52,26 +54,39 @@ export default function App() {
   const [checking, setChecking] = useState(!!getToken());
   const [lang, setLang] = useState(localStorage.getItem("gramcare_lang") || "en");
   const [lite, setLite] = useState(localStorage.getItem("gramcare_lite") === "1");
-  const [site, setSite] = useState(HOME_PAGE_ONLY || null); // which kind of site this is (see config.py)
+  const [site, setSite] = useState(ON_VERCEL ? { ...WHILE_STARTING, starting: true } : null); // which kind of site this is (see config.py)
   const t = makeT(lang);
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    if (HOME_PAGE_ONLY) return;
-    api("/api/health").then(setSite).catch(() => setSite({ signup_open: true, accounts_ready: true }));
+    if (!ON_VERCEL) {
+      api("/api/health").then(setSite).catch(() => setSite({ signup_open: true, accounts_ready: true }));
+      return;
+    }
+    // Ask again every 5 seconds, for about 2 minutes, while the server wakes up.
+    let timer;
+    const ask = (triesLeft) =>
+      api("/api/health").then(setSite).catch(() => {
+        if (triesLeft) timer = setTimeout(() => ask(triesLeft - 1), 5000);
+        else setSite(WHILE_STARTING);
+      });
+    ask(24);
+    return () => clearTimeout(timer);
   }, []);
 
   // On page load, if we have a saved token, find out who we are.
   useEffect(() => {
-    if (!getToken()) return;
+    if (!site || site.starting || user) return;
+    if (!getToken()) return setChecking(false);
     api("/api/me")
       .then((me) => {
         setUser(me);
         if (me.language) changeLang(me.language, false);
       })
-      .catch(() => setToken(null))
+      // 401 = the login has ended. For other errors, keep it for the next visit.
+      .catch((e) => e.status === 401 && setToken(null))
       .finally(() => setChecking(false));
-  }, []);
+  }, [site]);
 
   function changeLang(code, save = true) {
     setLang(code);
@@ -94,16 +109,18 @@ export default function App() {
 
   // Everything pages need, in one object.
   const app = { user, setUser, t, lang, changeLang, lite, site };
-  const demoWarning = site?.public_demo && <div className="demo-warning" role="note">{t("demoWarning")}</div>;
+  const demoWarning = (site?.public_demo || site?.test_mode) && <div className="demo-warning" role="note">{t("demoWarning")}</div>;
 
-  if (checking || !site) return null;
+  if (!site) return null;
+  if (checking && site.starting) return <main><p role="status">⏳ {t("starting")}</p></main>;
+  if (checking) return null;
 
   // The public pages. On the official site, visitors see the home page first.
   const publicPage = ["home", "privacy-notice"].includes(route[0]);
   const wantsLogin = route[0] === "login" && site.accounts_ready;
   if (publicPage || (site.official_site && !user && !wantsLogin)) return <Home app={app} page={route[0]} />;
 
-  if (!user) return <>{demoWarning}<Login app={app} /></>;
+  if (!user) return <>{demoWarning}<Login key={route[1]} app={app} startWith={route[1] === "new" && site.signup_open ? "patient" : "login"} /></>;
 
   const [page, id] = route;
   let content;

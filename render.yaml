@@ -1,9 +1,10 @@
 # Tells Render (https://render.com) how to host our two websites.
 # Render reads this file, builds app/Dockerfile and gives each one a public link.
 services:
-  # 1. The official website. It shows only the home page until you add
-  #    DATABASE_URL, DATA_KEY, ADMIN_PHONE and ADMIN_PASSWORD in Render
-  #    under "Environment" (see app/README.md). Never write them in this file!
+  # 1. The official app. Vercel shows its website and sends every request here.
+  #    Only the home page is open until DATABASE_URL, DATA_KEY, ADMIN_PHONE and
+  #    ADMIN_PASSWORD are filled in on Render, under "Environment"
+  #    (see app/README.md). Never write them in this file!
   - type: web
     name: gramcare
     runtime: docker
@@ -18,6 +19,10 @@ services:
       - key: AI_MODE
         value: rules
       - key: OFFICIAL_SITE
+        value: "1"
+      - key: SIGNUP_OPEN # people can create accounts, for testing only
+        value: "1"
+      - key: TEST_MODE # every page says: no real health information
         value: "1"
       - key: DEMO_URL
         value: https://gramcare-demo.onrender.com

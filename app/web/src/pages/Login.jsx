@@ -4,9 +4,9 @@ import { useState } from "react";
 import { api, setToken } from "../api.js";
 import { LANGS } from "../i18n.js";
 
-export default function Login({ app }) {
+export default function Login({ app, startWith = "login" }) {
   const { t, lang, changeLang, setUser, site } = app;
-  const [mode, setMode] = useState("login"); // "login" | "patient" | "doctor"
+  const [mode, setMode] = useState(startWith); // "login" | "patient" | "doctor"
   const [form, setForm] = useState({ language: lang, consents: {} });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
