@@ -1,10 +1,9 @@
-# Tells Render (https://render.com) how to host our two websites.
+# Tells Render (https://render.com) how to host our two websites and the database.
 # Render reads this file, builds app/Dockerfile and gives each one a public link.
 services:
   # 1. The official app. Vercel shows its website and sends every request here.
-  #    Only the home page is open until DATABASE_URL, DATA_KEY, ADMIN_PHONE and
-  #    ADMIN_PASSWORD are filled in on Render, under "Environment"
-  #    (see app/README.md). Never write them in this file!
+  #    Render makes the secret values itself. See them on Render, under
+  #    "Environment" (see app/README.md). Never write them in this file!
   - type: web
     name: gramcare
     runtime: docker
@@ -20,6 +19,16 @@ services:
         value: rules
       - key: OFFICIAL_SITE
         value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gramcare-db
+          property: connectionString
+      - key: DATA_KEY # locks the health data. Keep a private copy, and never change it
+        generateValue: true
+      - key: ADMIN_PHONE # a made-up number, only used to sign in as admin
+        value: "9000000001"
+      - key: ADMIN_PASSWORD # Render makes a secret one
+        generateValue: true
       - key: SIGNUP_OPEN # people can create accounts, for testing only
         value: "1"
       - key: TEST_MODE # every page says: no real health information
@@ -45,3 +54,11 @@ services:
         value: "1"
       - key: DEMO_PASSWORD # Render makes a secret one. If you change it, use at least 12 characters
         generateValue: true
+
+# Where the official app keeps its data. Render deletes a free database some
+# time after 30 days, so it is only for testing with made-up patients.
+databases:
+  - name: gramcare-db
+    plan: free
+    region: singapore
+    ipAllowList: [] # nobody can reach it from the internet, only our app can
