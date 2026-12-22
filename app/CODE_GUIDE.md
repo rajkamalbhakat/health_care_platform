@@ -97,6 +97,7 @@ Open `backend/gramcare/ai.py` and read these functions in order:
 | `web/src/pages/Home.jsx` | The home page |
 | `web/src/homeText.js` | Its words in 5 languages |
 | `web/src/home.css` | How it looks |
+| `vercel.json` (main folder) | Builds only the home page for Vercel, without the Python server |
 
 **Try it:** change a sentence in `homeText.js`, run `npm run build` in `app/web`, and open http://localhost:8000/#/home.
 
