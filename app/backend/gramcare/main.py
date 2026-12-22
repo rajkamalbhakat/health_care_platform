@@ -31,7 +31,11 @@ async def lifespan(app: FastAPI):
     if config.SEED_DEMO:
         with SessionLocal() as db:
             seed_demo(db)
-    mode = "rules only" if config.AI_MODE == "rules" else f"Claude ({config.CLAUDE_MODEL}), rules as fallback"
+    modes = {
+        "claude": f"Claude ({config.CLAUDE_MODEL}), rules as fallback",
+        "local": f"local model ({config.LOCAL_MODEL}), rules as fallback",
+    }
+    mode = modes.get(config.AI_MODE, "rules only")
     print(f"GramCare is running. AI: {mode}")
     yield
 
@@ -50,7 +54,7 @@ async def security_headers(request: Request, call_next):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True}
+    return {"ok": True, "public_demo": config.PUBLIC_DEMO}
 
 
 app.include_router(auth.router)

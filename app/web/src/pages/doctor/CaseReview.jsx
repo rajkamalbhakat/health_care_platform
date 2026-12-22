@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import { api, fmtDate, fmtDay } from "../../api.js";
 import { PrivateImage } from "../patient/CaseView.jsx";
 
+// Shown on the case summary, so the doctor knows who wrote it.
+const AI_NAMES = { claude: "Claude", local: "Local AI model: check carefully" };
+
 export default function CaseReview({ app, caseId }) {
   const [c, setCase] = useState(null);
   const [notes, setNotes] = useState("");
@@ -102,7 +105,7 @@ export default function CaseReview({ app, caseId }) {
             <div className="card">
               <div className="row between">
                 <h2 style={{ marginTop: 0 }}>AI case summary</h2>
-                <span className="badge">{c.ai_source === "claude" ? "Claude" : "rule engine"}</span>
+                <span className="badge">{AI_NAMES[c.ai_source] || "rule engine"}</span>
               </div>
               <dl className="small">
                 <dt><strong>Chief complaint</strong></dt><dd>{ai.doctor_summary.chief_complaint}</dd>

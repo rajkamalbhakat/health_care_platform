@@ -1,0 +1,8 @@
+# Never copy these into the container
+backend/data
+**/__pycache__
+**/.pytest_cache
+**/*.db
+**/.env
+web/node_modules
+web/dist

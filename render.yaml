@@ -1,0 +1,20 @@
+# Tells Render (https://render.com) how to host the online demo.
+# Render reads this file, builds app/Dockerfile and gives you a public link.
+services:
+  - type: web
+    name: gramcare-demo
+    runtime: docker
+    plan: free
+    region: singapore # the closest free region to India
+    rootDir: app
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit # every merge to main updates the demo
+    envVars:
+      - key: AI_MODE
+        value: rules
+      - key: PUBLIC_DEMO # no sign-up, and a warning on every page
+        value: "1"
+      - key: DEMO_PASSWORD # Render makes a secret one; read it under "Environment"
+        generateValue: true
