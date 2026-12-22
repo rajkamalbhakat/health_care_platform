@@ -21,6 +21,16 @@ import Schedule from "./pages/doctor/Schedule.jsx";
 import DoctorConsults from "./pages/doctor/Consults.jsx";
 import Admin from "./pages/Admin.jsx";
 
+// On Vercel there is only the website and no Python server to ask, so the
+// settings are fixed when the site is built (see vercel.json).
+const HOME_PAGE_ONLY = import.meta.env.VITE_HOME_PAGE_ONLY === "1" && {
+  official_site: true,
+  accounts_ready: false,
+  signup_open: false,
+  contact_email: import.meta.env.VITE_CONTACT_EMAIL || "",
+  demo_url: "https://gramcare-demo.onrender.com",
+};
+
 /** Read the current address: "#/case/12" -> ["case", "12"] */
 function useRoute() {
   const read = () => window.location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -42,11 +52,12 @@ export default function App() {
   const [checking, setChecking] = useState(!!getToken());
   const [lang, setLang] = useState(localStorage.getItem("gramcare_lang") || "en");
   const [lite, setLite] = useState(localStorage.getItem("gramcare_lite") === "1");
-  const [site, setSite] = useState(null); // which kind of site this is (see config.py)
+  const [site, setSite] = useState(HOME_PAGE_ONLY || null); // which kind of site this is (see config.py)
   const t = makeT(lang);
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    if (HOME_PAGE_ONLY) return;
     api("/api/health").then(setSite).catch(() => setSite({ signup_open: true, accounts_ready: true }));
   }, []);
 

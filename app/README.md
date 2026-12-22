@@ -121,7 +121,9 @@ What to expect on the free plan: the app sleeps after 15 minutes without visitor
 
 `render.yaml` also sets up a second site, `gramcare`, with `OFFICIAL_SITE=1`. It has no demo accounts, and sign-up is closed. At first it shows only the home page. See it on your laptop at **http://localhost:8000/#/home**.
 
-**To turn on staff sign-in:**
+**The same home page on Vercel:** `vercel.json` puts only the home page on [Vercel](https://vercel.com), where it opens fast and does not sleep. In Vercel, import this repository and press **Deploy** without changing any settings. The Python server and the database are not on Vercel. To show a contact email there, add `VITE_CONTACT_EMAIL` in the Vercel project settings and deploy again.
+
+**To turn on staff sign-in (on Render):**
 
 1. Create a PostgreSQL database that keeps its data (for example at https://neon.com) and copy its connection address.
 2. Make an encryption key: `python -c "import secrets; print(secrets.token_hex(32))"`. Keep a copy somewhere safe. **If you lose it, nobody can read the health data again.**
