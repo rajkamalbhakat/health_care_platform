@@ -22,16 +22,31 @@ DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DATA_DIR / 'gramcare.db'}"
 DATA_KEY = os.getenv("DATA_KEY")
 
 # "claude" = use the Claude API (needs ANTHROPIC_API_KEY).
+# "local"  = use a free model on this computer through Ollama (no key needed).
 # "rules"  = use only the simple keyword rules (works offline, no key needed).
 AI_MODE = os.getenv("AI_MODE", "claude")
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
 CLAUDE_EFFORT = os.getenv("CLAUDE_EFFORT", "medium")
+
+# Settings for AI_MODE = "local". 127.0.0.1 means "this computer", so patient
+# data does not leave it.
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
+LOCAL_MODEL = os.getenv("LOCAL_MODEL", "qwen3.5:4b")
+LOCAL_TIMEOUT_SECONDS = float(os.getenv("LOCAL_TIMEOUT_SECONDS", "180"))
 
 # Photo findings are shown to the patient only if the AI is at least this confident.
 IMAGE_CONFIDENCE_THRESHOLD = float(os.getenv("IMAGE_CONFIDENCE_THRESHOLD", "0.7"))
 
 # Create demo accounts (doctors, patient, admin) on first start. Set to "0" to turn off.
 SEED_DEMO = os.getenv("SEED_DEMO", "1") == "1"
+
+# Set PUBLIC_DEMO=1 when the app is online. Sign-up is turned off, a warning is
+# shown on every page, and all demo accounts use DEMO_PASSWORD instead of the
+# passwords in the README (which everyone on GitHub can read).
+PUBLIC_DEMO = os.getenv("PUBLIC_DEMO", "0") == "1"
+DEMO_PASSWORD = os.getenv("DEMO_PASSWORD")
+if PUBLIC_DEMO and len(DEMO_PASSWORD or "") < 12:
+    raise RuntimeError("PUBLIC_DEMO needs a DEMO_PASSWORD of at least 12 characters.")
 
 # How long a login lasts.
 SESSION_DAYS = 14

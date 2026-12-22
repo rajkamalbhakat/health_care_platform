@@ -42,7 +42,7 @@ const S = {
     status: { emergency: "Emergency", awaiting_ai: "Processing", ai_ready: "Waiting for doctor", in_review: "Doctor reviewing", consult_booked: "Consultation booked", closed: "Closed", booked: "Booked", completed: "Completed", cancelled: "Cancelled" },
     noCases: "No health problems reported yet.", reports: "Lab reports", download: "Download my data", erase: "Delete my account and data",
     eraseConfirm: "Enter your password to permanently delete everything", consentLog: "Consent history", granted: "Given", withdrawn: "Withdrawn",
-    language: "Language", aiOffline: "Basic guidance (AI unavailable)", followupDue: "Follow-up due", advice: "Advice", diagnosis: "Diagnosis",
+    language: "Language", demoWarning: "Demo only. Do not enter real names or health information.", aiOffline: "Basic guidance (AI unavailable)", followupDue: "Follow-up due", advice: "Advice", diagnosis: "Diagnosis",
     cancel: "Cancel", minutes: "min", today: "Today", tomorrow: "Tomorrow", age: "Age", male_short: "M", female_short: "F", demo: "Demo accounts",
   },
   hi: {
@@ -78,7 +78,7 @@ const S = {
     status: { emergency: "आपातकाल", awaiting_ai: "प्रोसेस हो रहा है", ai_ready: "डॉक्टर का इंतज़ार", in_review: "डॉक्टर देख रहे हैं", consult_booked: "परामर्श बुक", closed: "बंद", booked: "बुक", completed: "पूरा", cancelled: "रद्द" },
     noCases: "अभी तक कोई समस्या दर्ज नहीं।", reports: "लैब रिपोर्ट", download: "मेरा डेटा डाउनलोड करें", erase: "मेरा खाता और डेटा मिटाएँ",
     eraseConfirm: "सब कुछ हमेशा के लिए मिटाने के लिए पासवर्ड डालें", consentLog: "सहमति का इतिहास", granted: "दी", withdrawn: "वापस ली",
-    language: "भाषा", aiOffline: "सामान्य सलाह (AI उपलब्ध नहीं)", followupDue: "फ़ॉलो-अप की तारीख", advice: "सलाह", diagnosis: "निदान",
+    language: "भाषा", demoWarning: "यह सिर्फ़ डेमो है। असली नाम या स्वास्थ्य की जानकारी न लिखें।", aiOffline: "सामान्य सलाह (AI उपलब्ध नहीं)", followupDue: "फ़ॉलो-अप की तारीख", advice: "सलाह", diagnosis: "निदान",
     cancel: "रद्द करें", minutes: "मिनट", today: "आज", tomorrow: "कल", age: "उम्र", male_short: "पु", female_short: "म", demo: "डेमो खाते",
   },
   bn: {
@@ -114,7 +114,7 @@ const S = {
     status: { emergency: "জরুরি", awaiting_ai: "প্রক্রিয়া চলছে", ai_ready: "ডাক্তারের অপেক্ষা", in_review: "ডাক্তার দেখছেন", consult_booked: "পরামর্শ বুক", closed: "বন্ধ", booked: "বুক", completed: "সম্পন্ন", cancelled: "বাতিল" },
     noCases: "এখনও কোনো সমস্যা জানানো হয়নি।", reports: "ল্যাব রিপোর্ট", download: "আমার ডেটা ডাউনলোড করুন", erase: "আমার অ্যাকাউন্ট ও ডেটা মুছুন",
     eraseConfirm: "সব স্থায়ীভাবে মুছতে পাসওয়ার্ড দিন", consentLog: "সম্মতির ইতিহাস", granted: "দেওয়া", withdrawn: "প্রত্যাহার",
-    language: "ভাষা", aiOffline: "সাধারণ পরামর্শ (AI নেই)", followupDue: "ফলো-আপের তারিখ", advice: "পরামর্শ", diagnosis: "রোগনির্ণয়",
+    language: "ভাষা", demoWarning: "এটি শুধু ডেমো। আসল নাম বা স্বাস্থ্যের তথ্য লিখবেন না।", aiOffline: "সাধারণ পরামর্শ (AI নেই)", followupDue: "ফলো-আপের তারিখ", advice: "পরামর্শ", diagnosis: "রোগনির্ণয়",
     cancel: "বাতিল", minutes: "মিনিট", today: "আজ", tomorrow: "আগামীকাল", age: "বয়স", male_short: "পু", female_short: "ম", demo: "ডেমো অ্যাকাউন্ট",
   },
   ta: {
@@ -150,7 +150,7 @@ const S = {
     status: { emergency: "அவசரம்", awaiting_ai: "செயலாக்கத்தில்", ai_ready: "மருத்துவருக்குக் காத்திருப்பு", in_review: "மருத்துவர் பார்க்கிறார்", consult_booked: "ஆலோசனை முன்பதிவு", closed: "முடிந்தது", booked: "முன்பதிவு", completed: "நிறைவு", cancelled: "ரத்து" },
     noCases: "இதுவரை பிரச்சினை எதுவும் பதிவில்லை.", reports: "ஆய்வக அறிக்கைகள்", download: "என் தரவைப் பதிவிறக்கு", erase: "என் கணக்கையும் தரவையும் அழி",
     eraseConfirm: "அனைத்தையும் நிரந்தரமாக அழிக்க கடவுச்சொல்லை உள்ளிடுங்கள்", consentLog: "ஒப்புதல் வரலாறு", granted: "வழங்கப்பட்டது", withdrawn: "திரும்பப் பெறப்பட்டது",
-    language: "மொழி", aiOffline: "அடிப்படை வழிகாட்டல் (AI இல்லை)", followupDue: "தொடர் ஆலோசனை தேதி", advice: "அறிவுரை", diagnosis: "நோயறிதல்",
+    language: "மொழி", demoWarning: "இது டெமோ மட்டுமே. உண்மையான பெயர் அல்லது உடல்நலத் தகவலை உள்ளிட வேண்டாம்.", aiOffline: "அடிப்படை வழிகாட்டல் (AI இல்லை)", followupDue: "தொடர் ஆலோசனை தேதி", advice: "அறிவுரை", diagnosis: "நோயறிதல்",
     cancel: "ரத்து செய்", minutes: "நிமி", today: "இன்று", tomorrow: "நாளை", age: "வயது", male_short: "ஆ", female_short: "பெ", demo: "டெமோ கணக்குகள்",
   },
   te: {
@@ -186,7 +186,7 @@ const S = {
     status: { emergency: "అత్యవసరం", awaiting_ai: "ప్రాసెస్ అవుతోంది", ai_ready: "డాక్టర్ కోసం వేచి ఉంది", in_review: "డాక్టర్ చూస్తున్నారు", consult_booked: "సంప్రదింపు బుక్", closed: "ముగిసింది", booked: "బుక్", completed: "పూర్తయింది", cancelled: "రద్దు" },
     noCases: "ఇంకా ఏ సమస్యా నమోదు కాలేదు.", reports: "ల్యాబ్ రిపోర్టులు", download: "నా డేటా డౌన్‌లోడ్ చేయండి", erase: "నా ఖాతా మరియు డేటా తొలగించండి",
     eraseConfirm: "అన్నింటినీ శాశ్వతంగా తొలగించడానికి పాస్‌వర్డ్ ఇవ్వండి", consentLog: "సమ్మతి చరిత్ర", granted: "ఇచ్చారు", withdrawn: "ఉపసంహరించారు",
-    language: "భాష", aiOffline: "ప్రాథమిక సలహా (AI అందుబాటులో లేదు)", followupDue: "ఫాలో-అప్ తేదీ", advice: "సలహా", diagnosis: "నిర్ధారణ",
+    language: "భాష", demoWarning: "ఇది డెమో మాత్రమే. నిజమైన పేర్లు లేదా ఆరోగ్య సమాచారం నమోదు చేయవద్దు.", aiOffline: "ప్రాథమిక సలహా (AI అందుబాటులో లేదు)", followupDue: "ఫాలో-అప్ తేదీ", advice: "సలహా", diagnosis: "నిర్ధారణ",
     cancel: "రద్దు చేయండి", minutes: "నిమి", today: "ఈరోజు", tomorrow: "రేపు", age: "వయసు", male_short: "పు", female_short: "స్త్రీ", demo: "డెమో ఖాతాలు",
   },
 };

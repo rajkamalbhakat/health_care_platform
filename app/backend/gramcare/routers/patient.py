@@ -138,11 +138,13 @@ def patient_case_view(case: Case) -> dict:
     assessment = None
     if ai:
         img = ai["image_findings"]
+        # .get(..., True): cases saved before this setting existed were shown.
+        conditions = ai["possible_conditions"] if ai.get("conditions_shown_to_patient", True) else []
         assessment = {
             "source": ai["source"],
             "patient_message": ai["patient_message"],
             "patient_next_steps": ai["patient_next_steps"],
-            "possible_conditions": [{"name": c["name"], "likelihood": c["likelihood"]} for c in ai["possible_conditions"]],
+            "possible_conditions": [{"name": c["name"], "likelihood": c["likelihood"]} for c in conditions],
             "image_observations": img["observations"] if img.get("shown_to_patient") else None,
             "photo_needs_doctor": img["images_provided"] and not img.get("shown_to_patient"),
             "disclaimer": ai["disclaimer"],

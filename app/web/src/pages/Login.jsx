@@ -5,7 +5,7 @@ import { api, setToken } from "../api.js";
 import { LANGS } from "../i18n.js";
 
 export default function Login({ app }) {
-  const { t, lang, changeLang, setUser } = app;
+  const { t, lang, changeLang, setUser, publicDemo } = app;
   const [mode, setMode] = useState("login"); // "login" | "patient" | "doctor"
   const [form, setForm] = useState({ language: lang, consents: {} });
   const [error, setError] = useState("");
@@ -34,7 +34,8 @@ export default function Login({ app }) {
     }
   }
 
-  const demo = (phone, password) => setForm({ ...form, phone, password });
+  // Fill in a demo account. Online, the password is private, so you type it yourself.
+  const demo = (phone, password) => setForm({ ...form, phone, password: publicDemo ? "" : password });
 
   return (
     <main>
@@ -54,11 +55,14 @@ export default function Login({ app }) {
       </div>
 
       <form className="card" onSubmit={submit}>
-        <div className="chips" style={{ marginBottom: "0.5rem" }}>
-          <button type="button" className={"chip" + (mode === "login" ? " on" : "")} onClick={() => setMode("login")}>{t("login")}</button>
-          <button type="button" className={"chip" + (mode === "patient" ? " on" : "")} onClick={() => setMode("patient")}>{t("register")}</button>
-          <button type="button" className={"chip" + (mode === "doctor" ? " on" : "")} onClick={() => setMode("doctor")}>Doctor sign-up</button>
-        </div>
+        {/* The online demo has no sign-up, only the demo accounts. */}
+        {!publicDemo && (
+          <div className="chips" style={{ marginBottom: "0.5rem" }}>
+            <button type="button" className={"chip" + (mode === "login" ? " on" : "")} onClick={() => setMode("login")}>{t("login")}</button>
+            <button type="button" className={"chip" + (mode === "patient" ? " on" : "")} onClick={() => setMode("patient")}>{t("register")}</button>
+            <button type="button" className={"chip" + (mode === "doctor" ? " on" : "")} onClick={() => setMode("doctor")}>Doctor sign-up</button>
+          </div>
+        )}
 
         {mode !== "login" && (
           <>

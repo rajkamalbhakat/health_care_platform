@@ -41,7 +41,12 @@ export default function App() {
   const [checking, setChecking] = useState(!!getToken());
   const [lang, setLang] = useState(localStorage.getItem("gramcare_lang") || "en");
   const [lite, setLite] = useState(localStorage.getItem("gramcare_lite") === "1");
+  const [publicDemo, setPublicDemo] = useState(false); // true on the online demo
   const t = makeT(lang);
+
+  useEffect(() => {
+    api("/api/health").then((h) => setPublicDemo(h.public_demo)).catch(() => {});
+  }, []);
 
   // On page load, if we have a saved token, find out who we are.
   useEffect(() => {
@@ -75,10 +80,11 @@ export default function App() {
   }
 
   // Everything pages need, in one object.
-  const app = { user, setUser, t, lang, changeLang, lite };
+  const app = { user, setUser, t, lang, changeLang, lite, publicDemo };
+  const demoWarning = publicDemo && <div className="demo-warning" role="note">{t("demoWarning")}</div>;
 
   if (checking) return null;
-  if (!user) return <Login app={app} />;
+  if (!user) return <>{demoWarning}<Login app={app} /></>;
 
   const [page, id] = route;
   let content;
@@ -108,6 +114,7 @@ export default function App() {
   const isPatient = user.role === "patient";
   return (
     <div className={lite ? "lite" : ""}>
+      {demoWarning}
       <header className="topbar">
         <a className="logo" href="#/">Gram<span>Care</span></a>
         <span className="spacer" />

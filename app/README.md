@@ -52,13 +52,26 @@ The login page also has buttons that fill these in. Try it with two browser wind
    ```
 Never put the key in a file that goes to GitHub. If the AI call fails for any reason, the app falls back to the offline rules automatically and labels the result "rule engine".
 
+### Or: a free AI model on your own laptop (no key)
+
+[Ollama](https://ollama.com) runs open models on your computer. Patient data does not leave it.
+
+1. Install Ollama, then download the model once (about 3.4 GB): `ollama pull qwen3.5:4b`
+2. Before starting the server:
+   ```powershell
+   $env:AI_MODE = "local"
+   uvicorn gramcare.main:app --reload
+   ```
+
+A small model makes more mistakes than Claude, so the app trusts it less: its ideas go only to the doctor, the patient sees fixed translated text, and it can raise the urgency but never lower it. Use it with made-up patients only.
+
 ## 3. Run the tests
 
 ```powershell
 cd app\backend
 python -m pytest
 ```
-There are 25 tests. They cover the red-flag gate in 5 languages, the prescription rules, login and access control, encryption, the full patient → doctor → prescription flow, and data export and deletion.
+They cover the red-flag gate in 5 languages, the prescription rules, login and access control, encryption, the full patient → doctor → prescription flow, and data export and deletion.
 
 ## 4. Change the website (optional)
 
@@ -75,16 +88,30 @@ npm run build      # makes app\web\dist, which the backend serves on port 8000
 
 | Name | Default | What it does |
 |---|---|---|
-| `AI_MODE` | `claude` | `claude` = use Claude; `rules` = offline keyword rules only |
+| `AI_MODE` | `claude` | `claude` = use Claude; `local` = free model on this computer; `rules` = offline keyword rules only |
 | `ANTHROPIC_API_KEY` | (none) | Your Claude API key |
 | `CLAUDE_MODEL` | `claude-opus-5-5` | Which Claude model to use |
 | `CLAUDE_EFFORT` | `medium` | How hard the AI thinks: `low` / `medium` / `high` |
+| `LOCAL_MODEL` | `qwen3.5:4b` | Which Ollama model to use when `AI_MODE` is `local` |
+| `LOCAL_TIMEOUT_SECONDS` | `180` | How long to wait for the local model before using the rules |
 | `IMAGE_CONFIDENCE_THRESHOLD` | `0.7` | Photo findings below this are not shown to the patient |
 | `DATA_KEY` | dev key in `data/` | 64 hex characters used to encrypt health data. **Set this in production and keep it secret** |
 | `DATABASE_URL` | SQLite in `app/backend/data/` | Use PostgreSQL in production |
+| `PUBLIC_DEMO` | `0` | `1` = online demo: no sign-up, a warning on every page, and `DEMO_PASSWORD` for the demo accounts |
+| `DEMO_PASSWORD` | (none) | The private password for the online demo accounts |
 | `SEED_DEMO` | `1` | `0` = don't create the demo accounts |
 
 To start fresh, stop the server and delete the `app\backend\data` folder.
+
+## 6. Put a demo online
+
+`render.yaml` and `app/Dockerfile` are ready for [Render](https://render.com), which has a free plan.
+
+1. Sign in to Render with GitHub and choose **New > Blueprint**.
+2. Pick this repository and press **Deploy Blueprint**.
+3. When it is live, open the service, then **Environment**, and copy `DEMO_PASSWORD`. Every demo account uses it online.
+
+What to expect on the free plan: the app sleeps after 15 minutes without visitors and takes about a minute to wake up, and its data is wiped each time. That suits a demo, but not real use. The online demo uses the keyword rules, because the local model lives on your laptop. Sign-up is turned off.
 
 ---
 

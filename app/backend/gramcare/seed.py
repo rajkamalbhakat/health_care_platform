@@ -22,6 +22,11 @@ DEMO_DOCTORS = [
 DEMO_PATIENT = {"phone": "9000000004", "password": "patient-demo-123", "name": "Lakshmi Devi"}
 
 
+def demo_password(account: dict) -> str:
+    """Online we use the private DEMO_PASSWORD, on your laptop the one above."""
+    return config.DEMO_PASSWORD if config.PUBLIC_DEMO else account["password"]
+
+
 def next_morning_utc() -> datetime:
     """Tomorrow 10:00 India time (= 04:30 UTC)."""
     tomorrow = datetime.now(timezone.utc) + timedelta(days=1)
@@ -32,10 +37,10 @@ def seed_demo(db: Session):
     if db.scalars(select(User).where(User.phone == DEMO_ADMIN["phone"])).first():
         return  # already done
 
-    db.add(User(role="admin", name=DEMO_ADMIN["name"], phone=DEMO_ADMIN["phone"], password_hash=hash_password(DEMO_ADMIN["password"])))
+    db.add(User(role="admin", name=DEMO_ADMIN["name"], phone=DEMO_ADMIN["phone"], password_hash=hash_password(demo_password(DEMO_ADMIN))))
 
     for d in DEMO_DOCTORS:
-        doctor = User(role="doctor", name=d["name"], phone=d["phone"], password_hash=hash_password(d["password"]))
+        doctor = User(role="doctor", name=d["name"], phone=d["phone"], password_hash=hash_password(demo_password(d)))
         doctor.doctor_profile = DoctorProfile(
             rmp_number=d["rmp"], council=d["council"], qualification="MBBS, MD", specialty=d["specialty"],
             languages=d["languages"], fee_inr=d["fee"], followup_fee_inr=d["followup_fee"], verified=True, verified_at=now(),
@@ -46,7 +51,7 @@ def seed_demo(db: Session):
             db.add(Slot(doctor_id=doctor.id, start_at=next_morning_utc() + timedelta(minutes=30 * i)))
 
     patient = User(role="patient", name=DEMO_PATIENT["name"], phone=DEMO_PATIENT["phone"],
-                   password_hash=hash_password(DEMO_PATIENT["password"]), language="hi")
+                   password_hash=hash_password(demo_password(DEMO_PATIENT)), language="hi")
     patient.patient_profile = PatientProfile(
         dob="1984-03-12", sex="female", id_type="Aadhaar", id_last4="4321",
         village="Kothapalli", district="Anantapur", state="Andhra Pradesh",

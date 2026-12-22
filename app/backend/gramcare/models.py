@@ -155,7 +155,7 @@ class Case(Base):
     triage_level: Mapped[str | None] = mapped_column(String(10))  # emergency / urgent / routine / self_care
     category: Mapped[str | None] = mapped_column(String(30))
     ai: Mapped[dict | None] = mapped_column(EncryptedJSON)  # the full AI assessment
-    ai_source: Mapped[str | None] = mapped_column(String(10))  # "claude" or "rules"
+    ai_source: Mapped[str | None] = mapped_column(String(10))  # "claude", "local" or "rules"
     doctor_notes: Mapped[str | None] = mapped_column(EncryptedText)
     assigned_doctor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=now)
