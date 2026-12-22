@@ -1,6 +1,7 @@
 """
-Demo accounts, created the first time the app starts (turn off with SEED_DEMO=0).
-Phone numbers and passwords are listed in the README.
+Accounts created when the app starts:
+  - demo accounts (turn off with SEED_DEMO=0). They are listed in the README.
+  - the first admin of the official site, from ADMIN_PHONE and ADMIN_PASSWORD.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -31,6 +32,15 @@ def next_morning_utc() -> datetime:
     """Tomorrow 10:00 India time (= 04:30 UTC)."""
     tomorrow = datetime.now(timezone.utc) + timedelta(days=1)
     return tomorrow.replace(hour=4, minute=30, second=0, microsecond=0, tzinfo=None)
+
+
+def create_first_admin(db: Session):
+    """The official site has no public way to become an admin, so we make the first one here."""
+    if db.scalars(select(User).where(User.role == "admin")).first():
+        return  # already done
+    db.add(User(role="admin", name="Admin", phone=config.ADMIN_PHONE, password_hash=hash_password(config.ADMIN_PASSWORD)))
+    db.commit()
+    print("[seed] First admin account created.")
 
 
 def seed_demo(db: Session):

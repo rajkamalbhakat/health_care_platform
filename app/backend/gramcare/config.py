@@ -14,8 +14,9 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.getenv("DATA_DIR", BACKEND_DIR / "data"))
 
-# SQLite database file. In production you would use PostgreSQL instead.
-DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DATA_DIR / 'gramcare.db'}")
+# On your laptop we use an SQLite file. Online you set DATABASE_URL to a
+# PostgreSQL address, so the data is kept when the server restarts.
+DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{DATA_DIR / 'gramcare.db'}"
 
 # 64 hex characters = 32 bytes, used to encrypt health data in the database.
 # If it is not set, security.py creates a development key in DATA_DIR.
@@ -47,6 +48,35 @@ PUBLIC_DEMO = os.getenv("PUBLIC_DEMO", "0") == "1"
 DEMO_PASSWORD = os.getenv("DEMO_PASSWORD")
 if PUBLIC_DEMO and len(DEMO_PASSWORD or "") < 12:
     raise RuntimeError("PUBLIC_DEMO needs a DEMO_PASSWORD of at least 12 characters.")
+
+# Set OFFICIAL_SITE=1 for the official website. It shows the public home page
+# and never creates demo accounts. Sign-in works only after ALL the settings in
+# `official_settings` are filled in; until then only the home page is online.
+OFFICIAL_SITE = os.getenv("OFFICIAL_SITE", "0") == "1"
+ADMIN_PHONE = os.getenv("ADMIN_PHONE", "")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")  # shown on the home page
+DEMO_URL = os.getenv("DEMO_URL", "")  # the "Try the demo" button
+
+ACCOUNTS_READY = True
+if OFFICIAL_SITE:
+    if PUBLIC_DEMO:
+        raise RuntimeError("Use OFFICIAL_SITE or PUBLIC_DEMO, not both.")
+    SEED_DEMO = False
+    official_settings = ["DATABASE_URL", "DATA_KEY", "ADMIN_PHONE", "ADMIN_PASSWORD"]
+    missing = [name for name in official_settings if not os.getenv(name)]
+    ACCOUNTS_READY = not missing
+    if missing and len(missing) < len(official_settings):
+        raise RuntimeError(f"The official site also needs: {', '.join(missing)}")
+    if ACCOUNTS_READY and not DATABASE_URL.startswith("postgres"):
+        raise RuntimeError("The official site needs a PostgreSQL DATABASE_URL.")
+    if ACCOUNTS_READY and len(ADMIN_PASSWORD) < 12:
+        raise RuntimeError("ADMIN_PASSWORD needs at least 12 characters.")
+
+# Can new people create accounts? Always closed on the online demo. Closed on the
+# official site unless you set SIGNUP_OPEN=1. Finish "Before real patients" in
+# the README first!
+SIGNUP_OPEN = not PUBLIC_DEMO and os.getenv("SIGNUP_OPEN", "0" if OFFICIAL_SITE else "1") == "1"
 
 # How long a login lasts.
 SESSION_DAYS = 14

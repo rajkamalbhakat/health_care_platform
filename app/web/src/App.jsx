@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { api, setToken, getToken, go } from "./api.js";
 import { LANGS, makeT } from "./i18n.js";
 import Login from "./pages/Login.jsx";
+import Home from "./pages/Home.jsx";
 import PatientHome from "./pages/patient/Home.jsx";
 import NewCase from "./pages/patient/NewCase.jsx";
 import CaseView from "./pages/patient/CaseView.jsx";
@@ -41,11 +42,12 @@ export default function App() {
   const [checking, setChecking] = useState(!!getToken());
   const [lang, setLang] = useState(localStorage.getItem("gramcare_lang") || "en");
   const [lite, setLite] = useState(localStorage.getItem("gramcare_lite") === "1");
-  const [publicDemo, setPublicDemo] = useState(false); // true on the online demo
+  const [site, setSite] = useState(null); // which kind of site this is (see config.py)
   const t = makeT(lang);
 
   useEffect(() => {
-    api("/api/health").then((h) => setPublicDemo(h.public_demo)).catch(() => {});
+    document.documentElement.lang = lang;
+    api("/api/health").then(setSite).catch(() => setSite({ signup_open: true, accounts_ready: true }));
   }, []);
 
   // On page load, if we have a saved token, find out who we are.
@@ -80,10 +82,16 @@ export default function App() {
   }
 
   // Everything pages need, in one object.
-  const app = { user, setUser, t, lang, changeLang, lite, publicDemo };
-  const demoWarning = publicDemo && <div className="demo-warning" role="note">{t("demoWarning")}</div>;
+  const app = { user, setUser, t, lang, changeLang, lite, site };
+  const demoWarning = site?.public_demo && <div className="demo-warning" role="note">{t("demoWarning")}</div>;
 
-  if (checking) return null;
+  if (checking || !site) return null;
+
+  // The public pages. On the official site, visitors see the home page first.
+  const publicPage = ["home", "privacy-notice"].includes(route[0]);
+  const wantsLogin = route[0] === "login" && site.accounts_ready;
+  if (publicPage || (site.official_site && !user && !wantsLogin)) return <Home app={app} page={route[0]} />;
+
   if (!user) return <>{demoWarning}<Login app={app} /></>;
 
   const [page, id] = route;

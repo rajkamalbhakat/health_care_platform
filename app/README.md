@@ -99,6 +99,8 @@ npm run build      # makes app\web\dist, which the backend serves on port 8000
 | `DATABASE_URL` | SQLite in `app/backend/data/` | Use PostgreSQL in production |
 | `PUBLIC_DEMO` | `0` | `1` = online demo: no sign-up, a warning on every page, and `DEMO_PASSWORD` for the demo accounts |
 | `DEMO_PASSWORD` | (none) | The private password for the online demo accounts |
+| `OFFICIAL_SITE` | `0` | `1` = official website: public home page, no demo accounts, sign-up closed |
+| `SIGNUP_OPEN` | `1`, or `0` on the official site | Can new people create accounts? |
 | `SEED_DEMO` | `1` | `0` = don't create the demo accounts |
 
 To start fresh, stop the server and delete the `app\backend\data` folder.
@@ -111,7 +113,23 @@ To start fresh, stop the server and delete the `app\backend\data` folder.
 2. Pick this repository and press **Deploy Blueprint**.
 3. When it is live, open the service, then **Environment**, and copy `DEMO_PASSWORD`. Every demo account uses it online.
 
+If you change `DEMO_PASSWORD`, use at least 12 characters, or the demo will not start.
+
 What to expect on the free plan: the app sleeps after 15 minutes without visitors and takes about a minute to wake up, and its data is wiped each time. That suits a demo, but not real use. The online demo uses the keyword rules, because the local model lives on your laptop. Sign-up is turned off.
+
+## 7. The official website
+
+`render.yaml` also sets up a second site, `gramcare`, with `OFFICIAL_SITE=1`. It has no demo accounts, and sign-up is closed. At first it shows only the home page. See it on your laptop at **http://localhost:8000/#/home**.
+
+**To turn on staff sign-in:**
+
+1. Create a PostgreSQL database that keeps its data (for example at https://neon.com) and copy its connection address.
+2. Make an encryption key: `python -c "import secrets; print(secrets.token_hex(32))"`. Keep a copy somewhere safe. **If you lose it, nobody can read the health data again.**
+3. In Render, open `gramcare`, then **Environment**, and add all four: `DATABASE_URL`, `DATA_KEY`, `ADMIN_PHONE` (10 digits) and `ADMIN_PASSWORD` (12 characters or more).
+
+You can also add `CONTACT_EMAIL`, which is shown to everyone on the home page. Never put these values in a file on GitHub.
+
+`SIGNUP_OPEN=1` lets patients create accounts. Do not set it until everything below is done.
 
 ---
 

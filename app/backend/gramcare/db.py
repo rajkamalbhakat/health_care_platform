@@ -21,7 +21,11 @@ def make_engine(url: str):
         config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     # check_same_thread=False lets FastAPI use the SQLite connection from worker threads.
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    engine = create_engine(url, connect_args=connect_args)
+    # Hosting companies write "postgres://..." but SQLAlchemy also wants the driver's name.
+    if url.startswith(("postgres://", "postgresql://")):
+        url = "postgresql+psycopg://" + url.split("://", 1)[1]
+    # pool_pre_ping checks that an old connection still works before we use it.
+    engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True)
 
     if url.startswith("sqlite"):
         # SQLite ignores foreign keys unless we switch them on for every connection.

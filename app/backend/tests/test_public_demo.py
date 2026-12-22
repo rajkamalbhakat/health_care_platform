@@ -12,6 +12,7 @@ from gramcare.seed import DEMO_ADMIN, demo_password
 
 def test_no_sign_up_in_the_public_demo(client, monkeypatch):
     monkeypatch.setattr(config, "PUBLIC_DEMO", True)
+    monkeypatch.setattr(config, "SIGNUP_OPEN", False)
     body = {"role": "patient", "name": "Test Person", "phone": "9876500000", "password": "long-enough-1", "consents": {}}
     assert client.post("/api/auth/register", json=body).status_code == 403
     assert client.get("/api/health").json()["public_demo"] is True

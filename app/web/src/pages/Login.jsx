@@ -5,7 +5,7 @@ import { api, setToken } from "../api.js";
 import { LANGS } from "../i18n.js";
 
 export default function Login({ app }) {
-  const { t, lang, changeLang, setUser, publicDemo } = app;
+  const { t, lang, changeLang, setUser, site } = app;
   const [mode, setMode] = useState("login"); // "login" | "patient" | "doctor"
   const [form, setForm] = useState({ language: lang, consents: {} });
   const [error, setError] = useState("");
@@ -35,7 +35,7 @@ export default function Login({ app }) {
   }
 
   // Fill in a demo account. Online, the password is private, so you type it yourself.
-  const demo = (phone, password) => setForm({ ...form, phone, password: publicDemo ? "" : password });
+  const demo = (phone, password) => setForm({ ...form, phone, password: site.public_demo ? "" : password });
 
   return (
     <main>
@@ -55,8 +55,8 @@ export default function Login({ app }) {
       </div>
 
       <form className="card" onSubmit={submit}>
-        {/* The online demo has no sign-up, only the demo accounts. */}
-        {!publicDemo && (
+        {/* The online demo and the official site have no sign-up. */}
+        {site.signup_open && (
           <div className="chips" style={{ marginBottom: "0.5rem" }}>
             <button type="button" className={"chip" + (mode === "login" ? " on" : "")} onClick={() => setMode("login")}>{t("login")}</button>
             <button type="button" className={"chip" + (mode === "patient" ? " on" : "")} onClick={() => setMode("patient")}>{t("register")}</button>
@@ -145,9 +145,10 @@ export default function Login({ app }) {
         </button>
       </form>
 
-      {mode === "login" && (
+      {mode === "login" && !site.official_site && (
         <div className="card small">
           <strong>{t("demo")}</strong>
+          {site.public_demo && <p>Only these accounts work here. Press one, then type the demo password.</p>}
           <div className="row" style={{ marginTop: "0.5rem" }}>
             <button type="button" className="small secondary" onClick={() => demo("9000000004", "patient-demo-123")}>Patient</button>
             <button type="button" className="small secondary" onClick={() => demo("9000000002", "doctor-demo-123")}>Doctor</button>
