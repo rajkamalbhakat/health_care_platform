@@ -110,3 +110,27 @@ def test_steps_that_name_medicines_are_removed(fake_ollama):
 def test_local_model_gets_at_most_two_tests(fake_ollama):
     fake_ollama["content"] = json.dumps({**GOOD_ANSWER, "suggested_tests": GOOD_ANSWER["suggested_tests"] * 5})
     assert len(assess()["suggested_tests"]) == 2
+
+
+def test_a_test_called_none_is_dropped(fake_ollama):
+    none_test = {"name": "None", "type": "other", "reason": "No test needed."}
+    fake_ollama["content"] = json.dumps({**GOOD_ANSWER, "suggested_tests": [none_test]})
+    assert assess()["suggested_tests"] == []
+
+
+def test_patient_sees_fixed_text_when_local_model_says_emergency(client, patient, fake_ollama):
+    answer = {**GOOD_ANSWER, "triage_level": "emergency", "emergency_signs": ["Looks like sepsis"]}
+    fake_ollama["content"] = json.dumps(answer)
+    form = {"symptoms": "feeling unwell", "language": "en", "details": "{}"}
+    response = client.post("/api/cases", data=form, headers=patient)
+    assert response.json()["emergency"] is not None
+    assert "sepsis" not in response.text
+    # The doctor still gets the model's own words.
+    assert "Looks like sepsis" in assess()["next_steps"][0]
+
+
+@pytest.mark.parametrize("text", ["fever with chills", "दो दिन से बुखार और ठंड लग रही है"])
+def test_fever_with_chills_is_urgent(monkeypatch, text):
+    monkeypatch.setattr(config, "AI_MODE", "rules")
+    result = ai.assess_case(text, {"severity": "mild", "duration_days": 2}, "hi", {}, [], [])
+    assert result["triage_level"] == "urgent"
