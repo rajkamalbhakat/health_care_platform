@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+.pytest_cache/
+backend/data/
+*.db
+
+# Website
+web/node_modules/
+web/dist/
+
+# Secrets
+.env
