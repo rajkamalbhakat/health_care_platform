@@ -53,6 +53,7 @@ in `routers/` shows up there, and you can try it with the "Try it out" button.
 | `api.js` | Every call to the backend goes through `api()` |
 | `i18n.js` | All patient-facing text in 5 languages |
 | `lib/media.js` | Photo compression, voice, offline saving |
+| `pages/Home.jsx` | The public home page |
 | `pages/Login.jsx` | Sign in and sign up, with consent |
 | `pages/patient/*.jsx` | Patient screens |
 | `pages/doctor/*.jsx` | Doctor screens |
@@ -84,6 +85,20 @@ Open `backend/gramcare/ai.py` and read these functions in order:
 | `.dockerignore` | Files that must never go into the container, such as your database |
 | `render.yaml` (main folder) | Tells the hosting company, Render, to use that recipe |
 | `config.py` (`PUBLIC_DEMO`) | Online safety: no sign-up, a warning banner, a private password |
+
+## How the official website works
+
+| File | What it does |
+|------|--------------|
+| `config.py` (`OFFICIAL_SITE`) | Checks the settings and stops the server if they are unsafe |
+| `main.py` (`home_page_only`) | Closes everything except the home page until the database is ready |
+| `seed.py` (`create_first_admin`) | Makes the first admin from secret settings, not from code |
+| `db.py` (`make_engine`) | The same code works with SQLite (laptop) and PostgreSQL (online) |
+| `web/src/pages/Home.jsx` | The home page |
+| `web/src/homeText.js` | Its words in 5 languages |
+| `web/src/home.css` | How it looks |
+
+**Try it:** change a sentence in `homeText.js`, run `npm run build` in `app/web`, and open http://localhost:8000/#/home.
 
 ## Exercises to learn from the real code
 

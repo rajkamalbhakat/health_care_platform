@@ -111,8 +111,8 @@ def user_json(user: User) -> dict:
 
 @router.post("/api/auth/register", status_code=201, dependencies=[Depends(rate_limit)])
 def register(body: RegisterBody, db: Session = Depends(get_db)):
-    if config.PUBLIC_DEMO:
-        raise HTTPException(403, "Sign-up is turned off in the online demo.")
+    if not config.SIGNUP_OPEN:
+        raise HTTPException(403, "Sign-up is closed on this website.")
     role = "doctor" if body.role == "doctor" else "patient"  # nobody can sign up as admin
     name = body.name.strip()
     phone = clean_phone(body.phone)

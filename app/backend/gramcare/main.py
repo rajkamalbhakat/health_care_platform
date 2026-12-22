@@ -13,13 +13,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config
 from .db import SessionLocal, create_tables
 from .routers import admin, auth, consult, doctor, patient
-from .seed import seed_demo
+from .seed import create_first_admin, seed_demo
 
 WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
 
@@ -27,10 +27,13 @@ WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Runs once when the server starts.
-    create_tables()
-    if config.SEED_DEMO:
+    if config.ACCOUNTS_READY:
+        create_tables()
         with SessionLocal() as db:
-            seed_demo(db)
+            if config.OFFICIAL_SITE:
+                create_first_admin(db)
+            elif config.SEED_DEMO:
+                seed_demo(db)
     modes = {
         "claude": f"Claude ({config.CLAUDE_MODEL}), rules as fallback",
         "local": f"local model ({config.LOCAL_MODEL}), rules as fallback",
@@ -40,7 +43,19 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="GramCare API", description="AI-assisted rural telemedicine", lifespan=lifespan)
+app = FastAPI(
+    title="GramCare API", description="AI-assisted rural telemedicine", lifespan=lifespan,
+    openapi_url=None if config.OFFICIAL_SITE else "/openapi.json",  # no public API docs on the official site
+)
+
+
+@app.middleware("http")
+async def home_page_only(request: Request, call_next):
+    """Until the official site has its database, everything except the home page is closed."""
+    path = request.url.path
+    if not config.ACCOUNTS_READY and path.startswith("/api/") and path != "/api/health":
+        return JSONResponse({"detail": "GramCare is not open yet."}, status_code=503)
+    return await call_next(request)
 
 
 @app.middleware("http")
@@ -49,12 +64,23 @@ async def security_headers(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Frame-Options"] = "DENY"
+    if config.PUBLIC_DEMO:
+        response.headers["X-Robots-Tag"] = "noindex"  # keep the demo out of Google
     return response
 
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "public_demo": config.PUBLIC_DEMO}
+    """Is the server alive? Also tells the website which kind of site this is."""
+    return {
+        "ok": True,
+        "public_demo": config.PUBLIC_DEMO,
+        "official_site": config.OFFICIAL_SITE,
+        "accounts_ready": config.ACCOUNTS_READY,
+        "signup_open": config.SIGNUP_OPEN,
+        "contact_email": config.CONTACT_EMAIL,
+        "demo_url": config.DEMO_URL,
+    }
 
 
 app.include_router(auth.router)
