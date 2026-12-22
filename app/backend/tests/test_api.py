@@ -129,3 +129,13 @@ def test_export_and_erase(client):
     assert client.post("/api/privacy/erase", headers=headers, json={"password": "wrong"}).status_code == 403
     assert client.post("/api/privacy/erase", headers=headers, json={"password": "longpassword"}).status_code == 200
     assert client.get("/api/me", headers=headers).status_code == 401
+
+
+def test_patient_without_ai_consent_still_gets_safety_advice(client):
+    token = register(client, phone="9876543219", consents={"data_processing": True, "teleconsultation": True}).json()["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    r = client.post("/api/cases", headers=headers, data={"symptoms": "mild cough for 2 days", "language": "en"})
+    case = r.json()["case"]
+    assert case["assessment"]["source"] == "none"  # no AI was used
+    assert any("108" in step for step in case["assessment"]["patient_next_steps"])
+    assert case["tests"] == [] and case["assessment"]["possible_conditions"] == []

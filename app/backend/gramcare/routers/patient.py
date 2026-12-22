@@ -19,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import config
-from ..ai import assess_case
+from ..ai import PATIENT_TEXT, assess_case
 from ..db import get_db
 from ..deps import age_from_dob, audit, current_user, has_consent, iso, patient_only
 from ..models import (
@@ -118,7 +118,7 @@ async def create_case(
         # The AI can also spot an emergency the keyword gate missed.
         if result["triage_level"] == "emergency":
             case.status = "emergency"
-            case.red_flags = [{"id": "ai", "label": s, "matched": "(AI second check)"} for s in result["emergency_signs"]]
+            case.red_flags = [{"id": "ai", "label": s, "matched": "AI second check"} for s in result["emergency_signs"]]
 
         # Every AI-suggested test waits for a doctor's decision.
         for t in result["suggested_tests"]:
@@ -149,6 +149,8 @@ def patient_case_view(case: Case) -> dict:
             "photo_needs_doctor": img["images_provided"] and not img.get("shown_to_patient"),
             "disclaimer": ai["disclaimer"],
         }
+    elif case.status != "emergency":
+        assessment = advice_without_ai(case)
     return {
         "id": case.id,
         "status": case.status,
@@ -166,6 +168,23 @@ def patient_case_view(case: Case) -> dict:
              "fee_inr": k.fee_inr, "doctor_name": k.doctor.name}
             for k in case.consultations
         ],
+    }
+
+
+def advice_without_ai(case: Case) -> dict:
+    """
+    For a patient who said no to the AI: the same fixed, translated advice for
+    everyone (book a doctor, rest, call 108 if much worse). No AI is involved.
+    """
+    message, steps = PATIENT_TEXT.get(case.language, PATIENT_TEXT["en"])
+    return {
+        "source": "none",
+        "patient_message": message,
+        "patient_next_steps": steps,
+        "possible_conditions": [],
+        "image_observations": None,
+        "photo_needs_doctor": any(f.kind == "photo" for f in case.files),
+        "disclaimer": "",
     }
 
 
